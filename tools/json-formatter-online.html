@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JSON Formatter Online — Free Pretty Print & Validate</title>
+  <meta name="description" content="Free online JSON formatter and validator. Pretty-print, minify, and check JSON instantly. No signup, works offline.">
+  <meta property="og:title" content="JSON Formatter Online">
+  <meta property="og:description" content="Free online JSON formatter and validator. Pretty-print, minify, and check JSON instantly.">
+  <style>
+    :root {
+      --primary: #2563eb;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --success: #16a34a;
+      --error: #dc2626;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background: var(--card);
+      border-bottom: 1px solid #e2e8f0;
+      padding: 1rem 1.5rem;
+      text-align: center;
+    }
+    header h1 { font-size: 1.5rem; font-weight: 700; }
+    header p { color: var(--muted); font-size: 0.95rem; margin-top: 0.25rem; }
+    main {
+      flex: 1;
+      max-width: 900px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      width: 100%;
+    }
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      padding: 1.5rem;
+    }
+    label { display: block; font-weight: 600; margin-bottom: 0.5rem; }
+    textarea {
+      width: 100%;
+      padding: 0.75rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-family: ui-monospace, monospace;
+      resize: vertical;
+      min-height: 180px;
+    }
+    .buttons {
+      display: flex;
+      gap: 0.75rem;
+      margin-top: 1rem;
+      flex-wrap: wrap;
+    }
+    button {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 0.75rem 1.25rem;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      flex: 1;
+      min-width: 120px;
+    }
+    button:hover { opacity: 0.9; }
+    button.secondary { background: #475569; }
+    button.danger { background: var(--error); }
+    .status {
+      margin-top: 0.75rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    .status.ok { color: var(--success); }
+    .status.err { color: var(--error); }
+    .output {
+      margin-top: 1.5rem;
+      padding: 1rem;
+      background: #f1f5f9;
+      border-radius: 8px;
+      white-space: pre-wrap;
+      font-family: ui-monospace, monospace;
+      font-size: 0.85rem;
+      max-height: 400px;
+      overflow: auto;
+      display: none;
+    }
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+      border-top: 1px solid #e2e8f0;
+      background: var(--card);
+    }
+    footer a { color: var(--primary); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>JSON Formatter Online</h1>
+    <p>Pretty-print, minify, and validate JSON instantly — free, private, no upload</p>
+  </header>
+  <main>
+    <div class="card">
+      <label for="input">Paste your JSON</label>
+      <textarea id="input" placeholder='{"example": "paste JSON here"}'></textarea>
+      <div class="buttons">
+        <button id="format">Format / Pretty Print</button>
+        <button id="minify" class="secondary">Minify</button>
+        <button id="validate" class="secondary">Validate Only</button>
+        <button id="clear" class="danger">Clear</button>
+      </div>
+      <div class="status" id="status"></div>
+      <div class="output" id="output"></div>
+    </div>
+  </main>
+  <footer>
+    Free tool by <a href="/">Tool Empire</a> · 
+    <a href="/tools">More free tools</a>
+  </footer>
+  <script>
+    const input = document.getElementById('input');
+    const output = document.getElementById('output');
+    const status = document.getElementById('status');
+
+    function showResult(text, ok, msg) {
+      output.textContent = text;
+      output.style.display = text ? 'block' : 'none';
+      status.textContent = msg;
+      status.className = 'status ' + (ok ? 'ok' : 'err');
+    }
+
+    document.getElementById('format').addEventListener('click', () => {
+      try {
+        const parsed = JSON.parse(input.value);
+        const pretty = JSON.stringify(parsed, null, 2);
+        input.value = pretty;
+        showResult(pretty, true, 'Valid JSON — formatted');
+      } catch (e) {
+        showResult('', false, 'Invalid JSON: ' + e.message);
+      }
+    });
+
+    document.getElementById('minify').addEventListener('click', () => {
+      try {
+        const parsed = JSON.parse(input.value);
+        const mini = JSON.stringify(parsed);
+        input.value = mini;
+        showResult(mini, true, 'Valid JSON — minified');
+      } catch (e) {
+        showResult('', false, 'Invalid JSON: ' + e.message);
+      }
+    });
+
+    document.getElementById('validate').addEventListener('click', () => {
+      try {
+        JSON.parse(input.value);
+        showResult(input.value, true, 'Valid JSON');
+      } catch (e) {
+        showResult('', false, 'Invalid JSON: ' + e.message);
+      }
+    });
+
+    document.getElementById('clear').addEventListener('click', () => {
+      input.value = '';
+      showResult('', true, '');
+    });
+  </script>
+</body>
+</html>
